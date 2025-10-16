@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package platform.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service RequestMetadataService {
+  rpc getMetadata(MetadataRequest) returns (MetadataResponse);
+}
+
+message MetadataRequest {
+  string authorization = 1;
+  string resource_uuid = 2;
+}
+
+message MetadataResponse {
+  LoggedUserInfo logged_user = 1;
+  repeated ResourceEntry resource_lineage = 2;
+  repeated ResourceEntry resource_offspring = 3;
+}
+
+message ResourceEntry {
+  string resource_uuid = 1;
+  string parent_uuid = 2;
+  string resource_kind = 3;
+  string resource_kind_key = 4;
+  string resource_name = 5;
+}
+
+message Environment {
+  string name = 1;
+  string uuid = 2;
+}
+
+message Organization {
+  string uuid = 1;
+  string name = 2;
+  string fantasy_name = 3;
+  repeated Environment environments = 4;
+}
+
+message Role {
+  string name = 1;
+  string description = 2;
+  repeated ResourceEntry inheritance = 3;
+}
+
+message Permission {
+  string name = 1;
+  int32 role_inheritance_id = 2;
+}
+
+message LoggedUserInfo {
+  int32 id = 1;
+  string name = 2;
+  string first_name = 3;
+  string last_name = 4;
+  string email = 5;
+  string uuid = 6;
+  repeated Organization organizations = 7;
+  repeated Role roles = 8;
+  repeated Permission permissions = 9;
+  bool mobile_verified = 10;
+  bool email_verified = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
