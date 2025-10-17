@@ -1,0 +1,23 @@
+# Etapa 1: build das dependências
+FROM node:20-alpine AS base
+
+# Evita perguntas interativas
+ENV NODE_ENV=production
+
+# Define diretório de trabalho
+WORKDIR /app
+
+# Copia apenas arquivos de dependências primeiro (melhor uso de cache)
+COPY package*.json ./
+
+# Instala somente dependências necessárias (sem devDependencies)
+RUN npm ci --omit=dev
+
+# Copia o restante do código
+COPY . .
+
+# Define variáveis padrão (podem ser sobrescritas pelo Kubernetes)
+ENV GRPC_SERVER_URL=api-platform.icv.svc.cluster.local:3001
+
+# Usa um entrypoint mais explícito (menos propenso a erro)
+CMD ["node", "client.js"]

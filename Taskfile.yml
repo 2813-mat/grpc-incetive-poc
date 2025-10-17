@@ -1,0 +1,38 @@
+version: '3'
+
+vars:
+  REGISTRY: localhost:5001
+  IMAGE_NAME: grpc-poc
+  CLIENT_IMAGE: "{{.REGISTRY}}/{{.IMAGE_NAME}}:client"
+
+tasks:
+  build-client:
+    desc: "Builda a imagem Docker do client gRPC"
+    cmds:
+      - echo "Buildando imagem do client..."
+      - docker build -t {{.CLIENT_IMAGE}} -f Dockerfile.client .
+
+  push-client:
+    desc: "Faz push da imagem Docker do client para o registry local"
+    cmds:
+      - echo "Enviando imagem para o registry {{.REGISTRY}}..."
+      - docker push {{.CLIENT_IMAGE}}
+
+  run-client:
+    desc: "Executa o cliente gRPC dentro do cluster e mostra logs"
+    cmds:
+      - kubectl delete job grpc-client -n icv --ignore-not-found
+      - kubectl apply -f k8s/client-job.yaml
+    
+
+  deploy-client:
+    desc: "Builda, faz push e executa o client no cluster"
+    cmds:
+      - task: build-client
+      - task: push-client
+      - task: run-client
+
+  default:
+    desc: "Executa o fluxo completo (build + push + run)"
+    cmds:
+      - task: deploy-client

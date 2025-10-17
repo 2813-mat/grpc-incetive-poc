@@ -14,15 +14,20 @@ const packageDef = protoLoader.loadSync(PROTO_PATH, {
 });
 
 const proto = grpc.loadPackageDefinition(packageDef);
+
+const rawAddress = process.env.GRPC_SERVER_URL || 'api-platform.icv.svc.cluster.local:3001';
+const serverAddress = rawAddress;
+
 const client = new proto.platform.v1.RequestMetadataService(
-  'localhost:50051',
+  serverAddress,
   grpc.credentials.createInsecure()
 );
+
 
 client.getMetadata(
   { authorization: 'Bearer abc123', resource_uuid: 'res-999' },
   (err, response) => {
-    if (err) console.error('Erro:', err);
+    if (err) console.error('❌ Erro:', err);
     else console.dir(response, { depth: null });
   }
 );

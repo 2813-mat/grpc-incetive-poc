@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: grpc-client
+  namespace: icv
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: grpc-client
+          image: localhost:5001/grpc-poc:client
+          command: ["sh", "-c", "node client.js; sleep 3600"]
+          env:
+            - name: GRPC_SERVER_URL
+              value: "api-platform.icv.svc.cluster.local:3001"
